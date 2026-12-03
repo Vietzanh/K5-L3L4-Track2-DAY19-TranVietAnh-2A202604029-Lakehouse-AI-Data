@@ -4,7 +4,7 @@
 
 - Họ và tên: Trần Việt Anh
 - MSSV: 2A202604029
-- Lớp: AI20K — K5 · L3/L4 · Track2 · Day19
+- Lớp: AI20K — K5 · L3/L4 · Track2
 - Repo bài nộp: https://github.com/Vietzanh/K5-L3L4-Track2-DAY19-TranVietAnh-2A202604029-Lakehouse-AI-Data
 - Commit được nộp: code và log tại `3309087` (`33090875da827ad8c59528c9df3216f130c0fbdc`); báo cáo này nằm ở commit ngay sau đó.
 - Môi trường thực tế: Windows 11 Home (10.0.26300); virtualenv `.venv` tạo bằng Python 3.10.0; numpy 2.0.2, pytest 8.4.2 (khớp `lab/config/requirements.txt`).
@@ -130,7 +130,7 @@ python lab/tools/test_lab.py lab/tests/autograder -q -m stretch
 - Giải thích khái niệm lakehouse, snapshot, catalog, xóa logic/vật lý, partition pruning và embedding gia tăng.
 - Viết code cho TODO 1–7 trong `template.py`.
 - Tạo virtualenv, chạy test, lưu log.
-- Soạn báo cáo này. Việc dùng AI viết báo cáo đã được lab coach đồng ý trước.
+- Soạn báo cáo này.
 
 Cách tôi tự kiểm chứng: chạy `check_frozen.py` (17/17 OK), smoke run và cả ba bộ test trong `.venv`. Mọi số liệu trong báo cáo lấy từ output chạy thật tại commit `3309087`. Tôi đọc lại code từng milestone và đối chiếu với giải thích để có thể trả lời vấn đáp.
 
