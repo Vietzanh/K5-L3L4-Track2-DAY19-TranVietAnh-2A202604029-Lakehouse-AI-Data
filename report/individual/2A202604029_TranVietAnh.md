@@ -58,13 +58,14 @@ python lab/tools/test_lab.py lab/tests/autograder -q -m stretch
 - Hàm: `run_delete_but_still_there_drill`. Kiểm tra: `-k m3` → `2 passed`.
 - Quan sát (theo dõi file `recall_file` trả về từ commit riêng của `CHUNK-RECALL-01`):
 
-| Pha | Latest có chunk | Snapshot cũ đọc được | File trên đĩa |
-|---|---|---|---|
-| Sau `logical_delete` | False | True | True |
-| Sau `expire_snapshots(keep_last=1)` | False | False (`KeyError`) | True |
-| Sau `remove_orphan_files()` | False | False | False |
+| Pha                                 | Latest có chunk | Snapshot cũ đọc được | File trên đĩa |
+| ----------------------------------- | --------------- | -------------------- | ------------- |
+| Sau `logical_delete`                | False           | True                 | True          |
+| Sau `expire_snapshots(keep_last=1)` | False           | False (`KeyError`)   | True          |
+| Sau `remove_orphan_files()`         | False           | False                | False         |
 
-  `remove_orphan_files` trả về `['data/part-130a342d07.jsonl']` (tên file ngẫu nhiên theo lượt chạy).
+`remove_orphan_files` trả về `['data/part-130a342d07.jsonl']` (tên file ngẫu nhiên theo lượt chạy).
+
 - Giải thích: DELETE trong lakehouse là xóa logic — chỉ "mục lục" mới không nhắc tới dòng đó, còn data file bất biến vẫn ở nguyên chỗ và snapshot cũ vẫn trỏ tới. Expire chỉ xóa "mục lục cũ" trong metadata; file chỉ thực sự bị xóa khi không còn snapshot sống nào tham chiếu. Với dữ liệu thu hồi pháp lý (ở đây là danh sách số điện thoại), chỉ chạy DELETE rồi báo "đã xóa" là sai: ai có quyền đọc thẳng storage hoặc rollback vẫn thấy dữ liệu.
 
 ### M4 — Hash-Keyed Incremental Re-Embed
@@ -79,13 +80,14 @@ python lab/tools/test_lab.py lab/tests/autograder -q -m stretch
 - Quan sát: bảng `partition_spec={"depot_buckets": 4, "region_truncate": 2}`, mỗi bưu cục một lần `append_rows` → 4 data file. Giá trị partition thực tế:
 
 | Bưu cục | `bucket(4, depot_id)` | `truncate(2, region)` | Lọc `HN-CG` + `HN` |
-|---|---|---|---|
-| HN-CG | 1 | HN | scan |
-| HN-DD | 0 | HN | prune (sai bucket) |
-| SG-Q1 | 0 | SG | prune |
-| DN-HC | 3 | DN | prune |
+| ------- | --------------------- | --------------------- | ------------------ |
+| HN-CG   | 1                     | HN                    | scan               |
+| HN-DD   | 0                     | HN                    | prune (sai bucket) |
+| SG-Q1   | 0                     | SG                    | prune              |
+| DN-HC   | 3                     | DN                    | prune              |
 
-  Plan: `total_files = 4`, `files_scanned = 1`, `files_pruned = 3`, `matched_chunk_ids = ['CHUNK-COD-01A', 'CHUNK-COD-01B']`.
+Plan: `total_files = 4`, `files_scanned = 1`, `files_pruned = 3`, `matched_chunk_ids = ['CHUNK-COD-01A', 'CHUNK-COD-01B']`.
+
 - Giải thích: engine chỉ đọc partition summary trong manifest để loại file chắc chắn không khớp, không cần mở data file. HN-DD cùng prefix `HN` nhưng bị loại nhờ bucket khác, cho thấy kết hợp hai transform lọc chặt hơn dùng một transform.
 
 ### Stretch S1: v2→v3 (tùy chọn, +5)
@@ -114,14 +116,14 @@ python lab/tools/test_lab.py lab/tests/autograder -q -m stretch
 
 ## 6. Tự đánh giá và sử dụng AI
 
-| Tiêu chí | Điểm tối đa | Tự đánh giá | Bằng chứng |
-|---|---:|---|---|
-| CP1 / M1 | 25 | Đạt | 2/2 test, 1.5% / 2.0%, current = 1002 |
-| CP2 / M2 | 10 | Đạt | 1/1 test, 8 dòng đọc, ghi bị chặn, 9 dòng sau catalog |
-| CP3 / M3 | 25 | Đạt | 2/2 test, bảng ba pha ở mục 3 |
-| CP4 / M4 | 25 | Đạt | 2/2 test, 8/2/8 lần gọi, 18 hàng, có 64d và 128d |
-| CP5 / M5 | 15 | Đạt | 1/1 test, 4 file, prune 3 |
-| S1 (bonus) | +5 | Đạt | 2/2 test stretch, 8/7 dòng, `_row_id`, sidecar |
+| Tiêu chí   | Điểm tối đa | Tự đánh giá | Bằng chứng                                            |
+| ---------- | ----------: | ----------- | ----------------------------------------------------- |
+| CP1 / M1   |          25 | Đạt         | 2/2 test, 1.5% / 2.0%, current = 1002                 |
+| CP2 / M2   |          10 | Đạt         | 1/1 test, 8 dòng đọc, ghi bị chặn, 9 dòng sau catalog |
+| CP3 / M3   |          25 | Đạt         | 2/2 test, bảng ba pha ở mục 3                         |
+| CP4 / M4   |          25 | Đạt         | 2/2 test, 8/2/8 lần gọi, 18 hàng, có 64d và 128d      |
+| CP5 / M5   |          15 | Đạt         | 1/1 test, 4 file, prune 3                             |
+| S1 (bonus) |          +5 | Đạt         | 2/2 test stretch, 8/7 dòng, `_row_id`, sidecar        |
 
 Điều kiện bắt buộc M1, M3, M4 đều đạt. Tôi chưa chạy notebook `lab19_lakehouse_walkthrough.ipynb` và chưa thử SQL DuckDB tham khảo trên một bảng Iceberg thật.
 
@@ -130,7 +132,6 @@ python lab/tools/test_lab.py lab/tests/autograder -q -m stretch
 - Giải thích khái niệm lakehouse, snapshot, catalog, xóa logic/vật lý, partition pruning và embedding gia tăng.
 - Viết code cho TODO 1–7 trong `template.py`.
 - Tạo virtualenv, chạy test, lưu log.
-- Soạn báo cáo này.
 
 Cách tôi tự kiểm chứng: chạy `check_frozen.py` (17/17 OK), smoke run và cả ba bộ test trong `.venv`. Mọi số liệu trong báo cáo lấy từ output chạy thật tại commit `3309087`. Tôi đọc lại code từng milestone và đối chiếu với giải thích để có thể trả lời vấn đáp.
 
